@@ -1,544 +1,63 @@
-# Multi-LLM Integration Guide for H-1B Job Search MCP Server
+# H-1B Job Search MCP client integration
 
-This guide provides detailed instructions for integrating the H-1B Job Search MCP Server with various Large Language Model platforms.
+[简体中文](LLM_INTEGRATION.zh-CN.md) · [Project README](../README.md)
 
-## Table of Contents
-- [Overview](#overview)
-- [Platform Integration Guides](#platform-integration-guides)
-  - [Claude Desktop](#claude-desktop)
-  - [ChatGPT/OpenAI](#chatgptopenai)
-  - [Google Gemini](#google-gemini)
-  - [Cursor IDE](#cursor-ide)
-  - [Interaction Poke](#interaction-poke)
-- [Testing Your Integration](#testing-your-integration)
-- [Troubleshooting](#troubleshooting)
+## Connect over Streamable HTTP
 
-## Overview
-
-The H-1B Job Search MCP Server supports multiple transport protocols:
-- **stdio**: For direct process communication (Claude Desktop, Cursor)
-- **HTTP**: For API-based integration (ChatGPT, Gemini, Poke)
-
-All platforms have access to the same set of tools:
-- `load_h1b_data`: Download and load H-1B LCA disclosure data
-- `search_h1b_jobs`: Search for H-1B sponsoring companies
-- `get_company_stats`: Get detailed sponsorship statistics
-- `get_company_sponsorship_trend`: Company LCA disclosure snapshots with fiscal-year-to-date determination counts (not standalone quarterly filings)
-- `get_top_sponsors`: List top H-1B sponsors by volume
-- `export_results`: Export search results to CSV
-- `get_available_data`: Check available data periods
-
-## Platform Integration Guides
+Start the service with the [local development instructions](../README.md#local-development)
+or use your deployed instance. The endpoint is `http://127.0.0.1:8000/mcp`
+locally and `https://<your-host>/mcp` when hosted. `src/server.py` serves MCP
+over HTTP. A client that accepts only stdio needs a bridge that forwards
+its MCP messages to that HTTP endpoint.
 
 ### Claude Desktop
 
-Claude Desktop has native MCP support, making integration straightforward.
-
-#### Setup Steps:
-
-1. **Install the server dependencies:**
-```bash
-pip install fastmcp pandas requests openpyxl
-```
-
-2. **Configure Claude Desktop:**
-Edit your Claude Desktop configuration file:
-- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-
-Add the server configuration:
-```json
-{
-  "mcpServers": {
-    "h1b-search": {
-      "command": "python",
-      "args": ["/path/to/mcp-server-template/src/server.py"],
-      "env": {
-        "PYTHONPATH": "/path/to/mcp-server-template"
-      }
-    }
-  }
-}
-```
-
-3. **Restart Claude Desktop**
-
-4. **Verify integration:**
-Type in Claude: "Can you load the H-1B data for 2024 Q4?"
-
-### ChatGPT/OpenAI
-
-ChatGPT integration requires running the server in HTTP mode and using function calling.
-
-#### Setup Steps:
-
-1. **Deploy the server:**
-
-Option A - Local deployment:
-```bash
-# Install dependencies
-pip install fastmcp pandas requests openpyxl
-
-# Run the server
-PORT=8000 python src/server.py
-```
-
-Option B - Cloud deployment (Render):
-```bash
-# Deploy using the provided render.yaml
-# The server will be available at your Render URL
-```
-
-2. **Create Custom GPT or use API:**
-
-For Custom GPT:
-- Go to ChatGPT → Explore GPTs → Create
-- Add the following action schema:
-
-```yaml
-openapi: 3.0.0
-info:
-  title: H-1B Job Search API
-  version: 1.0.0
-servers:
-  - url: http://your-server-url:8000
-
-paths:
-  /tool/load_h1b_data:
-    post:
-      summary: Load H-1B LCA data
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                year:
-                  type: integer
-                  description: Optional fiscal year; provide with quarter, or omit both to load the latest available period
-                quarter:
-                  type: integer
-                  description: Optional quarter 1-4; provide with year, or omit both to load the latest available period
-                force_download:
-                  type: boolean
-                  default: false
-      responses:
-        200:
-          description: Data loaded successfully
-
-  /tool/search_h1b_jobs:
-    post:
-      summary: Search H-1B jobs
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - job_role
-              properties:
-                job_role:
-                  type: string
-                city:
-                  type: string
-                state:
-                  type: string
-                min_wage:
-                  type: number
-                max_results:
-                  type: integer
-                  default: 50
-                skip_agencies:
-                  type: boolean
-                  default: true
-      responses:
-        200:
-          description: Search results
-
-  /tool/get_company_stats:
-    post:
-      summary: Get company H-1B statistics
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - company_name
-              properties:
-                company_name:
-                  type: string
-                year:
-                  type: integer
-                  description: Optional fiscal year; provide with quarter, or omit both for the latest quarter
-                quarter:
-                  type: integer
-                  minimum: 1
-                  maximum: 4
-                  description: Optional fiscal quarter; provide with year
-      responses:
-        200:
-          description: Company statistics
-
-  /tool/get_company_sponsorship_trend:
-    post:
-      summary: Company LCA disclosure snapshots with fiscal-year-to-date determination counts (not standalone quarterly filings)
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - company_name
-              properties:
-                company_name:
-                  type: string
-      responses:
-        200:
-          description: Company LCA disclosure snapshots with fiscal-year-to-date determination counts (not standalone quarterly filings)
-
-  /tool/get_top_sponsors:
-    post:
-      summary: Get top H-1B sponsors
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                limit:
-                  type: integer
-                  default: 20
-                exclude_agencies:
-                  type: boolean
-                  default: true
-      responses:
-        200:
-          description: Top sponsors list
-
-  /tool/export_results:
-    post:
-      summary: Export search results to CSV
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - job_role
-              properties:
-                job_role:
-                  type: string
-                city:
-                  type: string
-                state:
-                  type: string
-                filename:
-                  type: string
-                  default: h1b_results.csv
-                max_results:
-                  type: integer
-                  default: 1000
-      responses:
-        200:
-          description: Export successful
-```
-
-For API usage:
-```python
-import openai
-
-client = openai.OpenAI(api_key="your-api-key")
-
-# Define the function schemas
-functions = [
-    {
-        "name": "load_h1b_data",
-        "description": "Load H-1B LCA disclosure data",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "year": {"type": "integer", "description": "Optional fiscal year; provide with quarter, or omit both to load the latest available period"},
-                "quarter": {"type": "integer", "description": "Optional quarter 1-4; provide with year, or omit both to load the latest available period"},
-                "force_download": {"type": "boolean", "default": False}
-            }
-        }
-    },
-    {
-        "name": "search_h1b_jobs",
-        "description": "Search for H-1B sponsoring companies",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "job_role": {"type": "string"},
-                "city": {"type": "string"},
-                "state": {"type": "string"},
-                "min_wage": {"type": "number"},
-                "max_results": {"type": "integer", "default": 50}
-            },
-            "required": ["job_role"]
-        }
-    }
-]
-
-# Use in conversation
-response = client.chat.completions.create(
-    model="gpt-4",
-    messages=[
-        {"role": "user", "content": "Find software engineer jobs in California"}
-    ],
-    functions=functions,
-    function_call="auto"
-)
-```
-
-### Google Gemini
-
-Gemini integration through Google AI Studio or Vertex AI.
-
-#### Setup Steps:
-
-1. **Deploy the server with public URL** (required for Gemini)
-
-2. **Configure in Google AI Studio:**
-
-```python
-import google.generativeai as genai
-
-genai.configure(api_key="your-api-key")
-
-# Define function declarations
-load_h1b_data = genai.FunctionDeclaration(
-    name="load_h1b_data",
-    description="Load H-1B LCA disclosure data",
-    parameters={
-        "type": "object",
-        "properties": {
-            "year": {"type": "integer"},
-            "quarter": {"type": "integer"},
-            "force_download": {"type": "boolean"}
-        }
-    }
-)
-
-search_h1b_jobs = genai.FunctionDeclaration(
-    name="search_h1b_jobs",
-    description="Search for H-1B sponsoring companies",
-    parameters={
-        "type": "object",
-        "properties": {
-            "job_role": {"type": "string"},
-            "city": {"type": "string"},
-            "state": {"type": "string"},
-            "min_wage": {"type": "number"},
-            "max_results": {"type": "integer"}
-        },
-        "required": ["job_role"]
-    }
-)
-
-# Create model with functions
-model = genai.GenerativeModel(
-    model_name="gemini-pro",
-    tools=[load_h1b_data, search_h1b_jobs]
-)
-
-# Use in conversation
-chat = model.start_chat()
-response = chat.send_message("Find data scientist jobs in New York")
-```
-
-3. **Configure API endpoint mapping:**
-```python
-import requests
-
-def execute_tool(function_call):
-    tool_name = function_call.name
-    args = function_call.args
-    
-    response = requests.post(
-        f"http://your-server-url:8000/tool/{tool_name}",
-        json=args
-    )
-    return response.json()
-```
+Use the client's HTTP connector or a compatible local bridge. After connecting,
+call `get_available_data` to check that the client can discover and call tools.
 
 ### Cursor IDE
 
-Cursor supports MCP through its extension system.
+In Cursor's MCP settings, add a Streamable HTTP server using the deployed or
+local `/mcp` URL. Reload the server and confirm that the tool list appears.
 
-#### Setup Steps:
+### ChatGPT/OpenAI
 
-1. **Install the MCP extension in Cursor:**
-   - Open Cursor
-   - Go to Extensions (Cmd/Ctrl + Shift + X)
-   - Search for "MCP" or "Model Context Protocol"
-   - Install the extension
+For an integration that accepts MCP servers directly, provide the hosted
+`/mcp` URL. If your integration expects an OpenAPI action, implement an HTTP
+adapter that forwards action inputs to the MCP tools. The
+[OpenAPI example](../config/openai_config.json) describes adapter routes.
 
-2. **Configure the extension:**
-Create `.cursor/mcp-config.json` in your project:
+### Google Gemini
 
-```json
-{
-  "servers": {
-    "h1b-search": {
-      "command": "python",
-      "args": ["src/server.py"],
-      "cwd": "/path/to/mcp-server-template",
-      "env": {
-        "PYTHONPATH": "/path/to/mcp-server-template"
-      },
-      "transport": "stdio"
-    }
-  }
-}
-```
-
-3. **Activate in Cursor:**
-   - Open Command Palette (Cmd/Ctrl + Shift + P)
-   - Run "MCP: Reload Servers"
-   - The H-1B tools should now be available in Cursor AI
+Connect through an MCP-capable host, or use a function adapter that forwards
+tool arguments to the service and returns the MCP tool result. The
+[function declaration example](../config/gemini_config.json) describes the
+inputs for common calls.
 
 ### Interaction Poke
 
-Poke supports direct MCP protocol integration.
+Use your hosted `/mcp` URL in the client connection settings. The
+[configuration example](../config/poke_config.json) lists common tool inputs.
 
-#### Setup Steps:
+## Check the connection
 
-1. **Configure Poke settings:**
-Open Poke and navigate to Settings → MCP Servers
-
-2. **Add server configuration:**
-```json
-{
-  "h1b-search": {
-    "type": "http",
-    "url": "http://your-server-url:8000",
-    "auth": {
-      "type": "none"
-    },
-    "tools": [
-      "load_h1b_data",
-      "search_h1b_jobs",
-      "get_company_stats",
-      "get_company_sponsorship_trend",
-      "get_top_sponsors",
-      "export_results",
-      "get_available_data"
-    ]
-  }
-}
-```
-
-3. **Test the connection:**
-   - Go to Tools → MCP Tools
-   - You should see all H-1B tools listed
-   - Test with "Load H-1B data for 2024 Q4"
-
-## Testing Your Integration
-
-Use these test queries to verify your integration:
-
-### Basic Data Loading
-```
-"Load the H-1B data for 2024 Q4"
-Expected: Success message with record count
-```
-
-### Job Search
-```
-"Find software engineer positions in California with minimum wage of $100,000"
-Expected: List of companies sponsoring software engineers in CA
-```
-
-### Company Analysis
-```
-"Get H-1B statistics for Google"
-Expected: Detailed stats including job titles, wages, and locations
-```
-
-### Top Sponsors
-```
-"Show me the top 10 H-1B sponsors excluding staffing agencies"
-Expected: List of top companies with application counts
-```
-
-### Data Export
-```
-"Export data scientist jobs in New York to a CSV file"
-Expected: Success message with file path
-```
+1. Call `get_available_data` and inspect `latest_period` and `loaded_period`.
+2. Ask for historical software engineer records in California above a wage
+   threshold. Check that the assistant calls `search_h1b_jobs` with the job
+   title, state and minimum wage you supplied.
+3. Call `get_company_stats` for an employer. Omit both period parameters for
+   the latest available snapshot or supply both `year` and `quarter`.
+4. Call `get_company_sponsorship_trend`. Use `display_label` and
+   `lca_case_count` to display fiscal-year-to-date determinations. Keep
+   `missing_periods` as gaps. See the [snapshot guide](../USAGE_GUIDE.md#trend-analysis).
 
 ## Troubleshooting
 
-### Common Issues and Solutions
-
-#### 1. Server Not Responding
-- **Check:** Is the server running? (`ps aux | grep server.py`)
-- **Solution:** Restart the server with proper environment variables
-- **For HTTP:** Ensure PORT is set: `PORT=8000 python src/server.py`
-
-#### 2. Authentication Errors
-- **Check:** API keys and tokens are correctly configured
-- **Solution:** Verify credentials in platform-specific config files
-
-#### 3. Data Loading Fails
-- **Check:** Internet connection and disk space
-- **Solution:** 
-  - Ensure sufficient disk space (>2GB) in data_cache directory
-  - Check firewall settings for flcdatacenter.com access
-  - Try with `force_download=True` parameter
-
-#### 4. Tools Not Available
-- **Check:** Server logs for initialization errors
-- **Solution:** 
-  - Verify all Python dependencies are installed
-  - Check PYTHONPATH includes the project directory
-  - For stdio transport: Ensure proper command path in config
-
-#### 5. Empty Results
-- **Check:** Data is loaded before searching
-- **Solution:** Always call `load_h1b_data` first in a new session
-
-### Debug Mode
-
-Enable verbose logging by setting environment variable:
-```bash
-export MCP_DEBUG=true
-python src/server.py
-```
-
-### Platform-Specific Issues
-
-**Claude Desktop:**
-- Config file syntax errors: Validate JSON with `jq . claude_desktop_config.json`
-- Permission issues: Ensure Python script is executable
-
-**ChatGPT:**
-- CORS errors: Configure server with proper CORS headers
-- Rate limiting: Implement caching for frequent requests
-
-**Gemini:**
-- Function calling errors: Ensure parameter types match schema exactly
-- Timeout issues: Increase timeout in API client configuration
-
-**Cursor:**
-- Extension not loading: Check Cursor version compatibility
-- Path issues: Use absolute paths in configuration
-
-**Poke:**
-- Connection refused: Verify server URL and port
-- Tool discovery fails: Manually specify tool list in config
-
-## Support
-
-For additional help:
-- Check server logs in the console where server.py is running
-- Review the main README.md for general usage
-- File issues at: [GitHub Repository](https://github.com/your-repo/h1b-mcp-server)
+- If the tool list fails, check the `/mcp` suffix and make sure the client uses
+  Streamable HTTP. Try the same URL with MCP Inspector.
+- If the service is reachable but data loading fails, check `/health` and the
+  server logs. The endpoint can return HTTP 200 with `degraded` while the cache
+  warms. Check the selected fiscal year and quarter and verify available disk
+  capacity. [Service architecture](memory-architecture.md)
+- If an adapter call returns 404, check whether the client is using the
+  adapter's URL for the OpenAPI routes and the MCP server's URL for MCP calls.

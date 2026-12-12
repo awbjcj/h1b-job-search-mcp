@@ -1,5 +1,11 @@
 # Disk-backed H-1B service
 
+[简体中文](memory-architecture.zh-CN.md)
+
+![FastMCP serves historical LCA queries from SQLite while a child process builds missing indexes](diagrams/service-architecture.svg)
+
+[Open the architecture diagram](diagrams/service-architecture.html).
+
 ## Diagnosis: 2026-09-10
 
 The Railway project `121b62b6-b581-4478-9c92-54b3fa993059` has two services
@@ -24,6 +30,11 @@ alone does not reduce the memory the application needs. See
 and [volume documentation](https://docs.railway.com/volumes/reference).
 
 ## Runtime layout
+
+One cached SQLite file represents a fiscal-year-to-date disclosure snapshot.
+The six-period window may span fiscal years. The trend response uses
+`display_label`, `lca_case_count`, `count_basis`, and `count_scope` to preserve
+that meaning. See the [usage guide](../USAGE_GUIDE.md#trend-analysis).
 
 - `server.py` owns period selection, DOL discovery/downloads and the MCP interface.
   The manager retains a database path, column names and row count.

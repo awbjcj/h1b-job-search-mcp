@@ -1,6 +1,11 @@
 # H-1B Job Search MCP: Usage Guide 🎯
 
+[简体中文](USAGE_GUIDE.zh-CN.md)
+
 Welcome to the **H-1B Job Search MCP**! This guide will help you find H-1B sponsoring companies through simple, natural conversations with your AI assistant.
+
+Response examples use illustrative counts and wages. Use the tools to look up
+the current disclosure snapshot for the employer you are researching.
 
 ## 🚀 Quick Start
 
@@ -252,9 +257,8 @@ Always check:
 - Company statistics calculated across all loaded positions for that employer
 
 **For Company Statistics:**
-- Total H-1B applications
-- Number of certified applications
-- Success rate percentage
+- LCA case count for the selected fiscal-year-to-date snapshot
+- Number and share of cases certified by the Department of Labor
 - Top job titles sponsored
 - Salary ranges and averages
 - Primary locations
@@ -267,10 +271,12 @@ Always check:
 
 ## 📊 Data Insights
 
-### Best Times to Search
-- New quarter data becomes available ~45 days after quarter end
-- Q4 data (October-December) available in mid-February
-- Q1 data (January-March) available in mid-May
+### U.S. federal fiscal quarters
+
+Q1 spans October–December, Q2 January–March, Q3 April–June, and Q4 July–September.
+Use `get_available_data` to see the latest period the service knows about. Check
+the [Department of Labor release page](https://www.dol.gov/agencies/eta/foreign-labor/performance)
+for publication dates.
 
 ### Understanding Sponsors
 - **Direct Employers**: Companies hiring for their own teams
@@ -333,13 +339,19 @@ for software engineer positions"
 ```
 
 ### Trend Analysis
+
+![Each LCA snapshot covers the fiscal year from Q1 through its reporting quarter, and coverage resets at the next fiscal year](docs/diagrams/disclosure-snapshots.svg)
+
+[Open the full-size illustration](docs/diagrams/disclosure-snapshots.html).
 ```
 "Show me Google's cumulative fiscal-year-to-date LCA case counts by snapshot."
 ```
 
-Snapshot labels such as FY2025 through Q3 contain all disclosed cases through
-that quarter, not just Q3. Do not read these as quarterly hiring, visa approvals,
-or sponsorship for today's open roles.
+Plot `display_label` and `lca_case_count`. FY2025 through Q3 covers the fiscal
+year from Q1 through Q3. The next fiscal year starts a new series in Q1. Keep
+`missing_periods` as gaps and preserve zeros from available snapshots. Adding
+or subtracting snapshots cannot recover quarterly filing counts. The figures
+describe historical LCA determinations. Check current openings with the employer.
 
 ## 📝 Quick Reference Card
 

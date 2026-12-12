@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H-1B disclosure service</title>
+<style>
+body { margin: 0; color: #182026; background: #f6f8fb; }
+main { max-width: 1280px; margin: auto; }
+.diagram-container { overflow-x: auto; }
+svg { display: block; width: 100%; min-width: 1280px; height: auto; }
+@media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style></head><body><main><div class="diagram-container">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="service-architecture-title service-architecture-desc">
+<title id="service-architecture-title">H-1B disclosure service</title>
+<desc id="service-architecture-desc">Tools query disk-backed snapshots. A separate process builds missing indexes.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><polygon points="0 0, 7 3, 0 6" fill="#576773"/></marker></defs>
+<rect width="1280" height="720" fill="#f6f8fb"/>
+<text x="44" y="67" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="34" font-weight="600" fill="#182026">H-1B disclosure service</text>
+<text x="44" y="105" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="400" fill="#576773">Tools query disk-backed snapshots. A separate process builds missing indexes.</text>
+<path d="M284 256 H360" fill="none" stroke="#576773" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M600 256 H676" fill="none" stroke="#576773" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M916 256 H992" fill="none" stroke="#576773" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M456 312 V424" fill="none" stroke="#576773" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="6,5"/>
+<path d="M504 312 V352 Q504 360 512 360 H788 Q796 360 796 368 V424" fill="none" stroke="#576773" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="6,5"/>
+<path d="M916 480 H1104 Q1112 480 1112 472 V312" fill="none" stroke="#576773" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="44" y="200" width="240" height="112" rx="8" fill="#ffffff" stroke="#cbd2d9"/><text x="60" y="226" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="13" font-weight="600" fill="#576773">CLIENT</text><text x="60" y="254" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="600" fill="#182026">MCP client</text><text x="60" y="283" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="400" fill="#576773">Assistant or résumé app</text>
+<rect x="360" y="200" width="240" height="112" rx="8" fill="#e6f7fa" stroke="#08708a"/><text x="376" y="226" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="13" font-weight="600" fill="#08708a">FASTMCP</text><text x="376" y="254" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="600" fill="#182026">Tool server</text><text x="376" y="283" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="400" fill="#576773">Selects the period</text>
+<rect x="676" y="200" width="240" height="112" rx="8" fill="#ffffff" stroke="#cbd2d9"/><text x="692" y="226" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="13" font-weight="600" fill="#576773">SQLITE</text><text x="692" y="254" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="600" fill="#182026">Query engine</text><text x="692" y="283" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="400" fill="#576773">Filters and aggregates</text>
+<rect x="992" y="200" width="240" height="112" rx="8" fill="#ffffff" stroke="#cbd2d9"/><text x="1008" y="226" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="13" font-weight="600" fill="#576773">VOLUME</text><text x="1008" y="254" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="600" fill="#182026">Snapshot indexes</text><text x="1008" y="283" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="400" fill="#576773">Six fiscal quarters</text>
+<rect x="360" y="424" width="240" height="112" rx="8" fill="#ffffff" stroke="#cbd2d9"/><text x="376" y="450" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="13" font-weight="600" fill="#576773">SOURCE</text><text x="376" y="478" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="600" fill="#182026">U.S. Labor Dept.</text><text x="376" y="507" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="400" fill="#576773">Fiscal-year-to-date XLSX</text>
+<rect x="676" y="424" width="240" height="112" rx="8" fill="#ffffff" stroke="#cbd2d9"/><text x="692" y="450" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="13" font-weight="600" fill="#576773">SUBPROCESS</text><text x="692" y="478" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="600" fill="#182026">Index builder</text><text x="692" y="507" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="400" fill="#576773">Publishes SQLite</text>
+<rect x="292" y="228" width="60" height="20" fill="#f6f8fb"/><text text-anchor="middle" x="322.0" y="243" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="13" font-weight="600" fill="#576773">MCP</text>
+<rect x="608" y="228" width="60" height="20" fill="#f6f8fb"/><text text-anchor="middle" x="638.0" y="243" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="13" font-weight="600" fill="#576773">SQL</text>
+<rect x="924" y="228" width="60" height="20" fill="#f6f8fb"/><text text-anchor="middle" x="954.0" y="243" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="13" font-weight="600" fill="#576773">READ</text>
+<rect x="356" y="368" width="92" height="20" fill="#f6f8fb"/><text text-anchor="middle" x="402.0" y="383" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="13" font-weight="600" fill="#576773">DOWNLOAD</text>
+<rect x="592" y="332" width="128" height="20" fill="#f6f8fb"/><text text-anchor="middle" x="656.0" y="347" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="13" font-weight="600" fill="#576773">START IMPORT</text>
+<rect x="970" y="452" width="80" height="20" fill="#f6f8fb"/><text text-anchor="middle" x="1010.0" y="467" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="13" font-weight="600" fill="#576773">PUBLISH</text>
+<line x1="44" y1="594" x2="1232" y2="594" stroke="#cbd2d9"/>
+<text x="44" y="629" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="600" fill="#576773">Solid · Tool calls and index access</text>
+<text x="440" y="629" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="600" fill="#576773">Dashed · Download and import when needed</text>
+<text x="44" y="670" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16" font-weight="400" fill="#576773">Startup warms the cache in the background. The health endpoint stays available while data loads.</text>
+</svg></div></main></body></html>
