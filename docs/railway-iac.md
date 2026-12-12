@@ -1,5 +1,7 @@
 # Railway infrastructure configuration
 
+[简体中文](railway-iac.zh-CN.md)
+
 The named partial in `.railway/railway.ts` owns the H-1B service and its
 existing `/app/data_cache` volume. It preserves the single replica, Dockerfile,
 healthcheck, on-failure restart limit, and app sleep. Variables remain managed

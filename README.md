@@ -1,10 +1,12 @@
-# H1B Job Search MCP Server
+# H-1B Job Search MCP Server
 
-An MCP (Model Context Protocol) server that automates H-1B job searching using **REAL** U.S. Department of Labor LCA disclosure data. Built with [FastMCP](https://github.com/jlowin/fastmcp).
+[简体中文](README.zh-CN.md)
 
-🚀 **Live Server**: <https://h1b-job-search-mcp.onrender.com/mcp>
+Search historical U.S. Department of Labor Labor Condition Application (LCA)
+disclosures from an MCP client. Filter by role, location, or wage, look up an
+employer, and use the results to guide your job search.
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/aryaminus/h1b-job-search-mcp)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/awbjcj/h1b-job-search-mcp)
 
 Disclosure data is indexed on disk, with bounded query caches instead of a
 resident pandas dataset. See [memory architecture and Railway rollout](docs/memory-architecture.md)
@@ -12,16 +14,16 @@ for measurements, migration behavior, and volume requirements.
 The [Railway IaC guide](docs/railway-iac.md) explains how to review and apply
 the service's infrastructure configuration.
 
-## ✅ Real Data, Not Samples
+## Data and architecture
 
-This server fetches **actual H-1B application data** directly from the U.S. Department of Labor's official disclosure files. Each dataset contains tens of thousands of real H-1B applications with:
+![H-1B disclosure service from MCP tool calls through period selection, background imports, and SQLite queries](docs/diagrams/service-architecture.svg)
 
-- Real company names (Google, Microsoft, Amazon, etc.)
-- Actual job titles and salaries
-- Real work locations and contact information
-- Certified application statuses
+[Open the architecture diagram](docs/diagrams/service-architecture.html).
 
-**Data Source**: <https://www.dol.gov/agencies/eta/foreign-labor/performance>
+Each disclosure is a cumulative snapshot for a U.S. federal fiscal year.
+Use employer, job, wage, and case-status fields as historical research leads.
+Check the employer’s current posting for openings and sponsorship policy.
+[U.S. Department of Labor disclosure data](https://www.dol.gov/agencies/eta/foreign-labor/performance)
 
 ## Features
 
@@ -89,7 +91,9 @@ Return newest-first company LCA disclosure snapshots across the cached
 six-quarter window. Use `lca_case_count` and `display_label` to plot **fiscal-year-to-date
 LCA case determinations**. The legacy `filing_count` and `period` fields remain
 compatible; `filing_count` is an alias for the cumulative case count. The
-`count_basis` and `count_scope` fields explain the methodology.
+`count_basis` and `count_scope` fields explain the methodology. An unavailable
+snapshot appears in `missing_periods`. An available snapshot with no matching
+employer records appears in `periods` with a count of zero.
 
 [U.S. Department of Labor disclosure files](https://www.dol.gov/agencies/eta/foreign-labor/performance)
 are cumulative within each fiscal year, with each case represented by its latest
@@ -103,7 +107,7 @@ that a specific job is open or offers visa sponsorship.
 
 ### 5. `get_top_sponsors`
 
-List top H-1B sponsoring companies by application volume.
+Rank employers by LCA case count in the loaded snapshot.
 
 - **Parameters**:
   - `limit`: Number of companies to return (0–1,000; default: 20)
@@ -140,27 +144,26 @@ Talk to the H-1B search in simple English!
 ### Setup
 
 ```bash
-git clone <your-repo-url>
-cd mcp-server-template
-conda create -n h1b-mcp python=3.13
-conda activate h1b-mcp
-pip install -r requirements.txt
+git clone https://github.com/awbjcj/h1b-job-search-mcp.git
+cd h1b-job-search-mcp
+uv sync --frozen
 ```
 
 ### Test with MCP Inspector
 
 ```bash
 # Terminal 1: Start the server
-python src/server.py
+uv run python src/server.py
 
 # Terminal 2: Run the inspector
 npx @modelcontextprotocol/inspector
 ```
 
-Open <http://localhost:3000> and connect to `http://localhost:8000/mcp` using "Streamable HTTP" transport.
+Open the browser URL printed by MCP Inspector. Select **Streamable HTTP** and
+connect to `http://127.0.0.1:8000/mcp`.
 
-For the sibling resume-agent development stack, the root repository's
-`make dev` target starts this server on `H1B_HOST=127.0.0.1` and
+For the sibling résumé development stack, the root repository's
+`make full-stack` target starts this server on `H1B_HOST=127.0.0.1` and
 `H1B_PORT=8001`, then configures the API to use
 `http://127.0.0.1:8001/mcp`. The deployment-compatible `PORT` variable remains
 supported when this server is run by itself.
@@ -190,8 +193,8 @@ supported when this server is run by itself.
 
    ```
    Tool: get_company_stats
-   Parameters: {"company_name": "Google"}  # latest quarter
-   # Or select one cached quarter:
+   Parameters: {"company_name": "Google"}  # latest snapshot
+   # Or select a fiscal-year-to-date snapshot:
    Parameters: {"company_name": "Google", "year": 2025, "quarter": 4}
    ```
 
@@ -222,44 +225,12 @@ Click the "Deploy to Render" button above.
 
 Your server will be available at `https://your-service-name.onrender.com/mcp`
 
-Current deployment: `https://h1b-job-search-mcp.onrender.com/mcp`
-
 ## Multi-LLM Support
 
-This MCP server works with multiple LLM platforms. For detailed integration instructions, see [docs/LLM_INTEGRATION.md](docs/LLM_INTEGRATION.md).
-
-### Quick Setup by Platform
-
-#### Claude Desktop
-
-```json
-{
-  "mcpServers": {
-    "h1b-search": {
-      "command": "python",
-      "args": ["/path/to/src/server.py"]
-    }
-  }
-}
-```
-
-#### ChatGPT/OpenAI
-
-Run server with `PORT=8000 python src/server.py` and use the OpenAPI schema in [config/openai_config.json](config/openai_config.json).
-
-#### Google Gemini
-
-Configure with function declarations using [config/gemini_config.json](config/gemini_config.json).
-
-#### Cursor IDE
-
-Place [config/cursor_config.json](config/cursor_config.json) in `.cursor/mcp-config.json` and reload.
-
-#### Interaction Poke
-
-Use [config/poke_config.json](config/poke_config.json) in Poke settings.
-
-See [docs/LLM_INTEGRATION.md](docs/LLM_INTEGRATION.md) for complete setup guides, testing procedures, and troubleshooting.
+Connect a Streamable HTTP client to `/mcp`. Clients that use function calls or
+OpenAPI actions need an adapter that forwards calls to the MCP server. The
+integration guide covers Claude Desktop, Cursor, ChatGPT/OpenAI, Gemini,
+and Poke. [Client integration guide](docs/LLM_INTEGRATION.md)
 
 ## Data Source
 

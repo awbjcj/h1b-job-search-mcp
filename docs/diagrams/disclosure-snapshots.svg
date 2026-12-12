@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="disclosure-snapshots-title disclosure-snapshots-desc" id="disclosure-snapshots-root">
+<title id="disclosure-snapshots-title">How LCA snapshots overlap</title>
+<desc id="disclosure-snapshots-desc">Each disclosure covers the fiscal year through its reporting quarter. Coverage starts again in the next Q1.</desc>
+<defs>
+      <style>#disclosure-snapshots-root { color: #182026; }
+      #disclosure-snapshots-root .diagram-container { overflow-x: auto; }
+      @media print {
+#disclosure-snapshots-root .diagram-container { overflow-x: visible; }
+}</style><marker id="disclosure-snapshots-arrow" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto"><polygon points="0 0, 7 3, 0 6" fill="#576773"/></marker></defs>
+<rect width="1280" height="720" fill="#f6f8fb"/>
+<text x="44" y="67" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="34" font-weight="600" fill="#182026">How LCA snapshots overlap</text>
+<text x="44" y="105" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="400" fill="#576773">Each disclosure covers the fiscal year through its reporting quarter. Coverage starts again in the next Q1.</text>
+<text x="344" y="176" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="600" fill="#576773">ONE FISCAL YEAR</text>
+<text x="1056" y="176" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="600" fill="#08708a">NEXT FISCAL YEAR</text>
+<line x1="1016" y1="152" x2="1016" y2="548" stroke="#cbd2d9"/>
+<text x="356" y="222" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="600" fill="#182026">Q1</text>
+<text x="524" y="222" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="600" fill="#182026">Q2</text>
+<text x="692" y="222" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="600" fill="#182026">Q3</text>
+<text x="860" y="222" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="600" fill="#182026">Q4</text>
+<text x="1068" y="222" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="600" fill="#182026">Q1</text>
+<text x="44" y="276" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="19" font-weight="600" fill="#182026">Through Q1</text>
+<rect x="344" y="248" width="144" height="40" rx="6" fill="#e6f7fa" stroke="#08708a"/>
+<text x="44" y="340" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="19" font-weight="600" fill="#182026">Through Q2</text>
+<rect x="344" y="312" width="312" height="40" rx="6" fill="#e6f7fa" stroke="#08708a"/>
+<text x="44" y="404" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="19" font-weight="600" fill="#182026">Through Q3</text>
+<rect x="344" y="376" width="480" height="40" rx="6" fill="#e6f7fa" stroke="#08708a"/>
+<text x="44" y="468" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="19" font-weight="600" fill="#182026">Through Q4</text>
+<rect x="344" y="440" width="648" height="40" rx="6" fill="#e6f7fa" stroke="#08708a"/>
+<text x="44" y="532" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="19" font-weight="600" fill="#182026">Next FY through Q1</text>
+<rect x="1056" y="504" width="144" height="40" rx="6" fill="#e6f7fa" stroke="#08708a"/>
+<line x1="44" y1="592" x2="1232" y2="592" stroke="#cbd2d9"/>
+<text x="44" y="632" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="400" fill="#576773">Bars show the time covered. Each snapshot keeps the latest determination per case.</text>
+<text x="44" y="668" font-family="Geist, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="400" fill="#576773">For a chart, use display_label and lca_case_count. Leave missing periods as gaps.</text>
+</svg>
